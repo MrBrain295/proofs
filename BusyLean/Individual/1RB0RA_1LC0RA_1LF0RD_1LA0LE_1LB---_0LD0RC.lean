@@ -64,14 +64,20 @@ def stepSim (σ : SimState) : Option SimState := do
     | L => σ.pos - 1
   some { σ with state := q', pos }
 
-/-- Extract a window of `2 * w + 1` cells centred on the head. -/
+/-- Extract a window of `2 * w + 1` cells centred on the head.
+
+The element at index `w` is the symbol under the head (position `p`),
+and the entry at index `0` is the symbol at absolute position
+`p - w`. -/
 def window (w : Nat) (σ : SimState) : List Symbol :=
   let p := σ.pos
   List.range (2 * w + 1) |>.map (fun i =>
     σ.tape.findD (p + (Int.ofNat i) - Int.ofNat w) 0)
 
-/-- Run the simulator, returning a list of snapshots (step count, head
-position, and a small window) each time we come back to state `A`. -/
+/-- Run the simulator starting from the blank configuration
+(`state = A`, head at position `0`, blank tape), returning a list of
+snapshots (step count, head position, and a small window) each time we
+come back to state `A`. -/
 partial def collectRules (returns : Nat) (w : Nat) : List (Nat × Int × List Symbol) :=
   let rec loop (n : Nat) (steps : Nat) (σ : SimState) (acc : List (Nat × Int × List Symbol)) :=
     if n = 0 then acc.reverse
