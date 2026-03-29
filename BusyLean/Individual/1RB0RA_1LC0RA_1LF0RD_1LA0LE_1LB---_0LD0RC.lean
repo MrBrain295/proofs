@@ -66,9 +66,10 @@ def stepSim (σ : SimState) : Option SimState := do
 
 /-- Extract a window of `2 * w + 1` cells centred on the head.
 
-The element at index `w` is the symbol under the head (position `p`),
-and the entry at index `0` is the symbol at absolute position
-`p - w`. -/
+For index `i` in the returned list (with `0 ≤ i ≤ 2*w`), the entry
+corresponds to the tape position `p + i - w`. In particular, the
+element at index `w` is the symbol under the head (position `p`) and
+index `0` is the symbol at `p - w`. -/
 def window (w : Nat) (σ : SimState) : List Symbol :=
   let p := σ.pos
   List.range (2 * w + 1) |>.map (fun i =>
@@ -77,8 +78,9 @@ def window (w : Nat) (σ : SimState) : List Symbol :=
 /-- Run the simulator starting from the blank configuration
 (`state = A`, head at position `0`, blank tape), returning a list of
 snapshots (step count, head position, and a small window) each time we
-come back to state `A`. -/
-partial def collectRules (returns : Nat) (w : Nat) : List (Nat × Int × List Symbol) :=
+come back to state `A`. The `numReturns` parameter bounds how many
+return points are collected. -/
+partial def collectRules (numReturns : Nat) (w : Nat) : List (Nat × Int × List Symbol) :=
   let rec loop (n : Nat) (steps : Nat) (σ : SimState) (acc : List (Nat × Int × List Symbol)) :=
     if n = 0 then acc.reverse
     else
@@ -89,7 +91,7 @@ partial def collectRules (returns : Nat) (w : Nat) : List (Nat × Int × List Sy
           if σ'.state = A then
             loop (n - 1) steps σ' ((steps, σ'.pos, window w σ') :: acc)
           else loop n steps σ' acc
-  loop returns 0 default []
+  loop numReturns 0 default []
 
 /--
 The first five high level rules: return points to state `A` starting
